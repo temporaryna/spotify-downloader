@@ -621,7 +621,30 @@ def args_to_ytdlp_options(
     ### Returns
     - the dictionary of options
     """
+    # Start with defaults if provided
+    result = defaults.copy() if defaults else {}
 
-    new_args = YT_DLP_PARSER.parse_args(argument_list, yt_dlp_optparse.Values(defaults))
+    # Parse the arguments
+    parsed_args = YT_DLP_PARSER.parse_args(argument_list, yt_dlp_optparse.Values(result))
 
-    return vars(new_args[0])
+    # Get the first argument
+    result.update(vars(parsed_args[0]))
+
+    # Handle extractor_args specially
+    extractor_args = {}
+    for arg in argument_list:
+        if arg.startswith("--extractor-args"):
+            # Extract the value after --extractor-args
+            value = arg[len("--extractor-args"):].strip()
+            if value:
+                # Parse the value in the format "key=value;key2=value2"
+                for pair in value.strip('"').split(";"):
+                    if "=" in pair:
+                        key, val = pair.split("=", 1)
+                        extractor_args[key] = val
+
+    # Update the result with the extractor_args
+    if extractor_args:
+        result["extractor_args"] = extractor_args
+
+    return result

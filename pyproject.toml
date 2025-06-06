@@ -1,6 +1,6 @@
 [project]
 name = "spotdl"
-version = "4.4.1"
+version = "4.2.11-1"
 requires-python = ">=3.10,<3.14"
 
 description = "Download your Spotify playlists and songs along with album art and metadata"
@@ -50,6 +50,22 @@ dependencies = [
     "soundcloud-v2>=1.6.0,<2",
     "websockets~=14.1",
 ]
+pytube = "^15.0.0"
+yt-dlp = "^2025.5.22"
+mutagen = "^1.47.0"
+rich = "^13.9.4"
+beautifulsoup4 = "^4.12.3"
+requests = "^2.32.3"
+rapidfuzz = "^3.10.1"
+python-slugify = {extras = ["unidecode"], version = "^8.0.4"}
+uvicorn = "^0.23.2"
+pydantic = "^2.9.2"
+fastapi = "^0.103.0"
+platformdirs = "^4.3.6"
+pykakasi = "^2.3.0"
+syncedlyrics = "^1.0.1"
+soundcloud-v2 = "^1.6.0"
+websockets = "^14.1"
 
 [project.urls]
 Homepage = "https://github.com/spotDL/spotify-downloader/"

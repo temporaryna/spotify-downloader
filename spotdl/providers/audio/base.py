@@ -23,12 +23,10 @@ __all__ = ["AudioProviderError", "AudioProvider", "ISRC_REGEX", "YTDLLogger"]
 
 logger = logging.getLogger(__name__)
 
-
 class AudioProviderError(Exception):
     """
     Base class for all exceptions related to audio searching/downloading.
     """
-
 
 class YTDLLogger:
     """
@@ -56,9 +54,7 @@ class YTDLLogger:
 
         raise AudioProviderError(msg)
 
-
 ISRC_REGEX = re.compile(r"^[A-Z]{2}-?\w{3}-?\d{2}-?\d{5}$")
-
 
 class AudioProvider:
     """
@@ -93,10 +89,11 @@ class AudioProvider:
         self.search_query = search_query
         self.filter_results = filter_results
 
+        # Always use bestaudio format to get the highest quality audio
         if self.output_format == "m4a":
-            ytdl_format = "bestaudio[ext=m4a]/bestaudio/best"
+            ytdl_format = "bestaudio[ext=m4a]/bestaudio"
         elif self.output_format == "opus":
-            ytdl_format = "bestaudio[ext=webm]/bestaudio/best"
+            ytdl_format = "bestaudio[ext=webm]/bestaudio"
         else:
             ytdl_format = "bestaudio"
 
@@ -112,10 +109,43 @@ class AudioProvider:
             "extractor_args": {},
         }
 
+        # Parse the yt-dlp arguments if provided
         if yt_dlp_args:
-            yt_dlp_options = args_to_ytdlp_options(
-                shlex.split(yt_dlp_args), yt_dlp_options
-            )
+            logger.debug("yt_dlp_args: %s", yt_dlp_args)
+            parsed_args = args_to_ytdlp_options(shlex.split(yt_dlp_args), yt_dlp_options)
+            yt_dlp_options.update(parsed_args)
+
+            # Handle extractor_args specially
+            extractor_args = {}
+            for arg in shlex.split(yt_dlp_args):
+                logger.debug("Processing arg: %s", arg)
+                if arg.startswith("--extractor-args"):
+                    # Extract the value after --extractor-args
+                    value = arg[len("--extractor-args"):].strip()
+                    logger.debug("extractor-args value: %s", value)
+                    if value:
+                        # Parse the value in the format "key=value;key2=value2"
+                        extractor_args_dict = {}
+                        for pair in value.strip('"').split(";"):
+                            if "=" in pair:
+                                key, val = pair.split("=", 1)
+                                extractor_args_dict[key] = val
+                        yt_dlp_options["extractor_args"].update(extractor_args_dict)
+                        logger.debug("Added extractor_args: %s", extractor_args_dict)
+                        logger.debug("Final yt_dlp_options extractor_args: %s", yt_dlp_options["extractor_args"])
+
+        # Add audio quality settings
+        yt_dlp_options["audioformat"] = "m4a"
+        yt_dlp_options["audioquality"] = 0  # 0 is best quality
+
+        # Add post-processing to improve audio quality
+        yt_dlp_options["postprocessors"] = [
+            {
+                "key": "FFmpegExtractAudio",
+                "preferredcodec": "m4a",
+                "preferredquality": 0,  # 0 is best quality
+            }
+        ]
 
         self.audio_handler = YoutubeDL(yt_dlp_options)
 

@@ -723,7 +723,12 @@ class Downloader:
                         else "128k"
                     )
                 elif self.settings["bitrate"] == "disable":
-                    bitrate = None
+                    # When bitrate is disabled, use the original bitrate from the source
+                    bitrate = (
+                        f"{int(download_info['abr'])}k"
+                        if download_info.get("abr")
+                        else None
+                    )
                 else:
                     bitrate = str(self.settings["bitrate"])
 
